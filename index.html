@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа: Исследование цепи переменного тока</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        .lab-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #1a5276;
+            border-bottom: 3px solid #2980b9;
+            padding-bottom: 15px;
+            margin-top: 0;
+        }
+        h1 small {
+            font-size: 16px;
+            color: #7f8c8d;
+            font-weight: normal;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 30px;
+            padding-left: 10px;
+            border-left: 5px solid #3498db;
+        }
+        .instruction-panel {
+            background: #eaf2f8;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .step-list {
+            list-style: none;
+            padding: 0;
+        }
+        .step-list li {
+            margin-bottom: 18px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .step-num {
+            background: #2980b9;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .formula-badge {
+            background: #34495e;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            display: inline-block;
+            margin: 5px 5px 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 14px 8px;
+            text-align: center;
+            font-size: 15px;
+        }
+        td {
+            border: 1px solid #d5d8dc;
+            padding: 10px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        input {
+            width: 100%;
+            padding: 12px 8px;
+            border: 2px solid #d5d8dc;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            font-weight: 500;
+            transition: border 0.2s;
+            background: white;
+        }
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+        }
+        input.calc-field {
+            background: #fef9e7;
+            border-color: #f1c40f;
+        }
+        input.meas-field {
+            background: #eaf2f8;
+            border-color: #85c1e9;
+        }
+        .table-caption {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: -15px;
+            margin-bottom: 20px;
+        }
+        .button-bar {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #2980b9;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(41,128,185,0.2);
+        }
+        .btn:hover {
+            background: #1c5980;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(41,128,185,0.3);
+        }
+        .btn-secondary {
+            background: #7f8c8d;
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            background: #5d6d7e;
+        }
+        .resonance-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f4f8 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid #bdc3c7;
+        }
+        .freq-slider-block {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+        }
+        .freq-slider-block input[type=range] {
+            flex: 1;
+            height: 8px;
+            padding: 0;
+            background: #d5d8dc;
+            border: none;
+            border-radius: 10px;
+        }
+        .freq-value {
+            background: #2c3e50;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            min-width: 90px;
+            text-align: center;
+        }
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .param-item {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            border: 1px solid #e5e7eb;
+        }
+        .param-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            display: block;
+        }
+        .param-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a5276;
+        }
+        canvas {
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #d5d8dc;
+            margin-top: 20px;
+        }
+        .note {
+            color: #e67e22;
+            font-weight: 500;
+        }
+        .warning-text {
+            color: #c0392b;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="lab-wrapper">
+    <h1>⚡ ИССЛЕДОВАНИЕ ЭЛЕКТРИЧЕСКОЙ ЦЕПИ ПЕРЕМЕННОГО ОДНОФАЗНОГО ТОКА<br><small>Последовательное соединение R, L, C элементов</small></h1>
+    
+    <!-- ИНСТРУКЦИЯ -->
+    <div class="instruction-panel">
+        <h3 style="margin-top: 0; color: #1a5276;">📌 ПОРЯДОК ВЫПОЛНЕНИЯ РАБОТЫ (ОБЯЗАТЕЛЬНО К ПРОЧТЕНИЮ)</h3>
+        <ul class="step-list">
+            <li><span class="step-num">1</span> <strong>Заполните столбцы «ИЗМЕРЕНО»</strong> во всех трёх таблицах. Это данные, которые вы якобы получили с амперметра, вольтметра и ваттметра.</li>
+            <li><span class="step-num">2</span> <strong>ВРУЧНУЮ рассчитайте</strong> значения для столбцов «ВЫЧИСЛЕНО». Используйте калькулятор и формулы, приведённые под каждой таблицей. <span class="warning-text">⛔ Поля не заполняются автоматически!</span> Вы должны сами вписать туда числа.</li>
+            <li><span class="step-num">3</span> Нажмите кнопку <strong>«ЗАГРУЗИТЬ МОИ РАСЧЁТЫ В СХЕМУ»</strong>. Страница прочитает ТОЛЬКО те числа, которые вы вписали вручную в поля «ВЫЧИСЛЕНО».</li>
+            <li><span class="step-num">4</span> В разделе «Резонанс напряжений» двигайте ползунок частоты. Наблюдайте за изменением тока, сопротивлений и сдвига фаз. Найдите частоту, при которой X<sub>L</sub> = X<sub>C</sub>.</li>
+            <li><span class="step-num">5</span> Кнопка <strong>«ЗАПОЛНИТЬ ПРИМЕР»</strong> нужна для проверки. Если нажмёте её, она впишет ПРАВИЛЬНЫЕ ответы для типового расчёта. Сравните со своими.</li>
+        </ul>
+    </div>
+
+    <!-- ТАБЛИЦА 1 -->
+    <h2>📊 Таблица 1 — Активное сопротивление</h2>
+    <table>
+        <thead>
+            <tr><th colspan="2">ИЗМЕРЕНО</th><th>ВЫЧИСЛЕНО (вписать вручную)</th></tr>
+            <tr><th>U, В</th><th>I, А</th><th>R, Ом</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><input type="number" id="meas_u_r" class="meas-field" value="30.0" step="0.1" placeholder="U"></td>
+                <td><input type="number" id="meas_i_r" class="meas-field" value="0.60" step="0.01" placeholder="I"></td>
+                <td><input type="number" id="calc_r" class="calc-field" placeholder="Введите R = U/I" step="0.01"></td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="table-caption">🔹 Формула: <span class="formula-badge">R = U / I</span> (Пример: 30 В / 0.6 А = 50 Ом)</div>
+
+    <!-- ТАБЛИЦА 2 -->
+    <h2>📊 Таблица 2 — Индуктивная катушка</h2>
+    <table>
+        <thead>
+            <tr><th colspan="3">ИЗМЕРЕНО</th><th colspan="5">ВЫЧИСЛЕНО (вписать вручную)</th></tr>
+            <tr><th>P, Вт</th><th>U, В</th><th>I, А</th><th>Z<sub>L</sub>, Ом</th><th>R, Ом</th><th>X<sub>L</sub>, Ом</th><th>L, Гн</th><th>φ, °</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><input type="number" id="meas_p_l" class="meas-field" value="5.0" step="0.1" placeholder="P"></td>
+                <td><input type="number" id="meas_u_l" class="meas-field" value="16.0" step="0.1" placeholder="U"></td>
+                <td><input type="number" id="meas_i_l" class="meas-field" value="0.40" step="0.01" placeholder="I"></td>
+                <td><input type="number" id="calc_zl" class="calc-field" placeholder="Z = U/I" step="0.01"></td>
+                <td><input type="number" id="calc_rl" class="calc-field" placeholder="R = P/I²" step="0.01"></td>
+                <td><input type="number" id="calc_xl" class="calc-field" placeholder="X = √(Z²-R²)" step="0.01"></td>
+                <td><input type="number" id="calc_l" class="calc-field" placeholder="L = X/(2π·50)" step="0.0001"></td>
+                <td><input type="number" id="calc_phi" class="calc-field" placeholder="φ = arctg(X/R)" step="0.1"></td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="table-caption">
+        🔹 Формулы: <span class="formula-badge">Z = U/I</span> <span class="formula-badge">R = P/I²</span> <span class="formula-badge">X = √(Z² - R²)</span> <span class="formula-badge">L = X / (2π·50)</span> <span class="formula-badge">φ = arctg(X/R)</span>
+    </div>
+
+    <!-- ТАБЛИЦА 3 -->
+    <h2>📊 Таблица 3 — Конденсатор</h2>
+    <table>
+        <thead>
+            <tr><th colspan="2">ИЗМЕРЕНО</th><th colspan="2">ВЫЧИСЛЕНО (вписать вручную)</th></tr>
+            <tr><th>U, В</th><th>I, А</th><th>X<sub>C</sub>, Ом</th><th>C, мкФ</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><input type="number" id="meas_u_c" class="meas-field" value="20.0" step="0.1" placeholder="U"></td>
+                <td><input type="number" id="meas_i_c" class="meas-field" value="0.25" step="0.01" placeholder="I"></td>
+                <td><input type="number" id="calc_xc" class="calc-field" placeholder="Xc = U/I" step="0.01"></td>
+                <td><input type="number" id="calc_c" class="calc-field" placeholder="C = 1/(314·Xc)" step="0.01"></td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="table-caption">
+        🔹 Формулы: <span class="formula-badge">Xc = U / I</span> <span class="formula-badge">C(Ф) = 1 / (2π·50·Xc)</span> → умножить на 1 000 000 для мкФ
+    </div>
+
+    <!-- КНОПКИ УПРАВЛЕНИЯ -->
+    <div class="button-bar">
+        <button class="btn" onclick="loadMyCalculations()">📥 ЗАГРУЗИТЬ МОИ РАСЧЁТЫ В СХЕМУ</button>
+        <button class="btn btn-secondary" onclick="fillExampleData()">📋 ЗАПОЛНИТЬ ПРИМЕР (эталон)</button>
+        <span style="margin-left: auto; font-size: 14px; align-self: center; color: #e67e22;">⏺ После загрузки данных управляйте частотой ↓</span>
+    </div>
+
+    <!-- РАЗДЕЛ РЕЗОНАНСА -->
+    <div class="resonance-card">
+        <h2 style="margin-top: 0; border-left: none; padding-left: 0; color: #1a5276;">🔬 ИССЛЕДОВАНИЕ РЕЗОНАНСА НАПРЯЖЕНИЙ</h2>
+        <p style="margin-bottom: 5px;"><strong>Схема:</strong> Последовательное соединение R, L, C. Напряжение источника U = 30 В.</p>
+        <p style="margin-top: 0; font-size: 14px;">Параметры R, L, C взяты из полей «ВЫЧИСЛЕНО» после нажатия кнопки «ЗАГРУЗИТЬ МОИ РАСЧЁТЫ».</p>
+        
+        <div class="freq-slider-block">
+            <span style="font-weight: 700;">🔊 Частота f:</span>
+            <input type="range" id="freq_slider" min="10" max="150" value="50" step="1" oninput="updateCircuitFromSlider()">
+            <span class="freq-value" id="freq_display">50 Гц</span>
+        </div>
+
+        <div class="params-grid">
+            <div class="param-item"><span class="param-label">Активное R</span><span class="param-value" id="disp_r">—</span></div>
+            <div class="param-item"><span class="param-label">Индуктивность L</span><span class="param-value" id="disp_l">—</span></div>
+            <div class="param-item"><span class="param-label">Ёмкость C</span><span class="param-value" id="disp_c">—</span></div>
+            <div class="param-item"><span class="param-label">X<sub>L</sub></span><span class="param-value" id="disp_xl">—</span></div>
+            <div class="param-item"><span class="param-label">X<sub>C</sub></span><span class="param-value" id="disp_xc">—</span></div>
+            <div class="param-item"><span class="param-label">Полное Z</span><span class="param-value" id="disp_z">—</span></div>
+            <div class="param-item"><span class="param-label">Ток I</span><span class="param-value" id="disp_i">—</span></div>
+            <div class="param-item"><span class="param-label">Сдвиг фаз φ</span><span class="param-value" id="disp_phi">—</span></div>
+        </div>
+
+        <canvas id="oscCanvas" width="900" height="280"></canvas>
+        <div style="display: flex; gap: 30px; margin-top: 15px;">
+            <div><span style="color: #2980b9;">🔵 U(t) — Напряжение источника</span></div>
+            <div><span style="color: #e67e22;">🟠 I(t) — Ток в цепи</span></div>
+            <div><strong>Резонансная частота:</strong> <span id="f_res_val">—</span> Гц</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Глобальные переменные схемы (изначально пустые, ждут загрузки)
+    let circuitR = 0;
+    let circuitL = 0;
+    let circuitC = 0;
+    let dataLoaded = false;
+
+    // Функция чтения ТОЛЬКО вычисленных полей (то, что студент вписал руками)
+    function loadMyCalculations() {
+        // Читаем R
+        let rVal = parseFloat(document.getElementById('calc_r').value);
+        if (!isNaN(rVal) && rVal > 0) circuitR = rVal;
+        else { alert("❌ Ошибка: Введите корректное значение R в Таблице 1 (поле ВЫЧИСЛЕНО)."); return; }
+        
+        // Читаем L
+        let lVal = parseFloat(document.getElementById('calc_l').value);
+        if (!isNaN(lVal) && lVal > 0) circuitL = lVal;
+        else { alert("❌ Ошибка: Введите корректное значение L (Гн) в Таблице 2."); return; }
+        
+        // Читаем C (в мкФ, переводим в Ф)
+        let cVal = parseFloat(document.getElementById('calc_c').value);
+        if (!isNaN(cVal) && cVal > 0) circuitC = cVal / 1000000;
+        else { alert("❌ Ошибка: Введите корректное значение C (мкФ) в Таблице 3."); return; }
+        
+        dataLoaded = true;
+        
+        // Обновляем отображение базовых параметров
+        document.getElementById('disp_r').innerText = circuitR.toFixed(2) + ' Ом';
+        document.getElementById('disp_l').innerText = circuitL.toFixed(4) + ' Гн';
+        document.getElementById('disp_c').innerText = (circuitC * 1e6).toFixed(2) + ' мкФ';
+        
+        // Пересчитываем цепь для текущей частоты
+        updateCircuitFromSlider();
+        
+        // Визуальное подтверждение
+        alert('✅ Данные загружены! Теперь управляйте частотой с помощью ползунка.');
+    }
+
+    // Заполнение примера (эталонные значения) — студент может нажать, чтобы свериться
+    function fillExampleData() {
+        // Таблица 1
+        document.getElementById('calc_r').value = (30.0 / 0.6).toFixed(2);
+        
+        // Таблица 2
+        let u_l = 16.0, i_l = 0.4, p_l = 5.0;
+        let zl = u_l / i_l;
+        let rl = p_l / (i_l * i_l);
+        let xl = Math.sqrt(Math.max(0, zl*zl - rl*rl));
+        let l = xl / (2 * Math.PI * 50);
+        let phi = Math.atan2(xl, rl) * 180 / Math.PI;
+        
+        document.getElementById('calc_zl').value = zl.toFixed(2);
+        document.getElementById('calc_rl').value = rl.toFixed(2);
+        document.getElementById('calc_xl').value = xl.toFixed(2);
+        document.getElementById('calc_l').value = l.toFixed(4);
+        document.getElementById('calc_phi').value = phi.toFixed(1);
+        
+        // Таблица 3
+        let u_c = 20.0, i_c = 0.25;
+        let xc = u_c / i_c;
+        let c = 1 / (2 * Math.PI * 50 * xc);
+        document.getElementById('calc_xc').value = xc.toFixed(2);
+        document.getElementById('calc_c').value = (c * 1000000).toFixed(2);
+        
+        alert('📝 Эталонные данные вписаны в поля «ВЫЧИСЛЕНО». Теперь нажмите «ЗАГРУЗИТЬ МОИ РАСЧЁТЫ В СХЕМУ».');
+    }
+
+    // Обновление параметров при движении ползунка частоты
+    function updateCircuitFromSlider() {
+        if (!dataLoaded) {
+            alert("⚠️ Сначала загрузите данные, нажав кнопку «ЗАГРУЗИТЬ МОИ РАСЧЁТЫ В СХЕМУ».");
+            document.getElementById('freq_slider').value = 50;
+            return;
+        }
+        
+        let freq = parseFloat(document.getElementById('freq_slider').value);
+        document.getElementById('freq_display').innerText = freq + ' Гц';
+        
+        let w = 2 * Math.PI * freq;
+        let XL = w * circuitL;
+        let XC = 1 / (w * circuitC);
+        let Z = Math.sqrt(circuitR*circuitR + Math.pow(XL - XC, 2));
+        let I = 30.0 / Z;
+        let phi_rad = Math.atan2((XL - XC), circuitR);
+        let phi_deg = phi_rad * 180 / Math.PI;
+        
+        document.getElementById('disp_xl').innerText = XL.toFixed(2) + ' Ом';
+        document.getElementById('disp_xc').innerText = XC.toFixed(2) + ' Ом';
+        document.getElementById('disp_z').innerText = Z.toFixed(2) + ' Ом';
+        document.getElementById('disp_i').innerText = I.toFixed(3) + ' А';
+        document.getElementById('disp_phi').innerText = phi_deg.toFixed(1) + '°';
+        
+        let f_res = 1 / (2 * Math.PI * Math.sqrt(circuitL * circuitC));
+        document.getElementById('f_res_val').innerText = f_res.toFixed(1);
+        
+        drawWaveforms(w, phi_rad);
+    }
+
+    function drawWaveforms(w, phi) {
+        const canvas = document.getElementById('oscCanvas');
+        const ctx = canvas.getContext('2d');
+        const wC = canvas.width, hC = canvas.height;
+        
+        ctx.clearRect(0, 0, wC, hC);
+        
+        // Сетка
+        ctx.strokeStyle = "#e0e0e0";
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i <= 10; i++) {
+            let x = (i/10) * wC;
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, hC); ctx.stroke();
+        }
+        for (let i = 0; i <= 4; i++) {
+            let y = (i/4) * hC;
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(wC, y); ctx.stroke();
+        }
+        
+        // Ось
+        ctx.beginPath();
+        ctx.strokeStyle = "#2c3e50";
+        ctx.lineWidth = 2;
+        ctx.moveTo(0, hC/2); ctx.lineTo(wC, hC/2);
+        ctx.stroke();
+        
+        let scaleX = wC / (2 * Math.PI * 2); // 2 периода
+        
+        // Напряжение (синий)
+        ctx.beginPath();
+        ctx.strokeStyle = "#2980b9";
+        ctx.lineWidth = 3;
+        for (let x = 0; x < wC; x++) {
+            let t = x / scaleX;
+            let val = Math.sin(w * t);
+            let y = hC/2 - val * (hC/2.5);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        
+        // Ток (оранжевый)
+        ctx.beginPath();
+        ctx.strokeStyle = "#e67e22";
+        ctx.lineWidth = 3;
+        for (let x = 0; x < wC; x++) {
+            let t = x / scaleX;
+            let val = Math.sin(w * t - phi);
+            let y = hC/2 - val * (hC/2.5);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        
+        if (Math.abs(phi) < 0.05) {
+            ctx.font = "bold 16px 'Segoe UI'";
+            ctx.fillStyle = "#27ae60";
+            ctx.fillText("✓ РЕЗОНАНС (φ ≈ 0)", wC - 300, 40);
+        }
+    }
+
+    // При загрузке страницы просто заполняем поля примера, НО НЕ загружаем в схему (ждём действия студента)
+    window.onload = function() {
+        // Просто подсказка, можно оставить пустыми, но для удобства заполним эталонные ИЗМЕРЕННЫЕ данные
+        // (это не влияет на загрузку, загрузка читает только вычисленные)
+        document.getElementById('meas_u_r').value = 30.0;
+        document.getElementById('meas_i_r').value = 0.6;
+        document.getElementById('meas_p_l').value = 5.0;
+        document.getElementById('meas_u_l').value = 16.0;
+        document.getElementById('meas_i_l').value = 0.4;
+        document.getElementById('meas_u_c').value = 20.0;
+        document.getElementById('meas_i_c').value = 0.25;
+        
+        // Очищаем вычисленные поля (чтобы студент не подумал, что они уже посчитаны)
+        document.getElementById('calc_r').value = '';
+        document.getElementById('calc_zl').value = '';
+        document.getElementById('calc_rl').value = '';
+        document.getElementById('calc_xl').value = '';
+        document.getElementById('calc_l').value = '';
+        document.getElementById('calc_phi').value = '';
+        document.getElementById('calc_xc').value = '';
+        document.getElementById('calc_c').value = '';
+        
+        // Делаем подсказку
+        setTimeout(() => {
+            alert('👋 Добро пожаловать!\n\n1. Введите измеренные данные в голубые поля.\n2. РАССЧИТАЙТЕ ВРУЧНУЮ значения для жёлтых полей и впишите их.\n3. Нажмите «ЗАГРУЗИТЬ МОИ РАСЧЁТЫ В СХЕМУ».');
+        }, 500);
+    };
+</script>
+
+</body>
+</html>
